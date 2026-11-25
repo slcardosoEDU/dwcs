@@ -9,14 +9,19 @@ if (isset($_SESSION['nic'])) {
     header("Location:restringido.php");
     exit;
 }
-
+$nic = $_COOKIE['remember_nic']??'';
 //Compruebo login
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $errores = [];
     $nic = $_POST['nic'] ?? '';
-    $pass = $_POST['pass'] ?? '';
-
     $nic = trim($nic);
+    $pass = $_POST['pass'] ?? '';
+    
+    $recuerdame = $_POST['recuerdame']??false;
+    if(!$recuerdame){
+        setcookie("remember_nic",$nic, 1000);
+        unset($_COOKIE['remember_nic']);
+    }
 
     if (empty($nic)) {
         $errores[] = "El nic es obligatorio.";
@@ -26,10 +31,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $errores[] = "La contraseña es obligatoria";
     }
 
+
+
     //Compruebo login
     if (count($errores) == 0) {
         if (comprobar_usuario($nic, $pass)) {
             $_SESSION['nic'] = $nic;
+            if($recuerdame){
+                setcookie("remember_nic",$nic, time()+2592000);
+            }
             header("Location:restringido.php");
             exit;
         } else {
@@ -51,9 +61,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <fieldset>
         <form action="" method="post">
             <label for="nic">Nombre de usuario (nic)</label><br>
-            <input type="text" name="nic"><br>
+            <input type="text" name="nic" value = "<?= $nic ?>"><br>
             <label for="pass">Contraseña</label><br>
             <input type="password" name="pass"><br>
+            <label for="recuerdame">Recuerdame</label>
+            <input type="checkbox" name="recuerdame" <?= isset($_COOKIE['remember_nic'])?'checked':'' ?>> <br>
             <button type="submit">Acceder</button>
         </form>
     </fieldset>
