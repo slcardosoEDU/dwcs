@@ -40,6 +40,7 @@
  ### [Actividad 3](UD2/src/ejercicios/actividad3)
  - [Ejercicio1](UD2/src/ejercicios/actividad3/ejercicio1.php)
  - [Ejercicios 2 y 3](UD2/src/ejercicios/actividad3/ejercicio2)
+ - [Ejercicio 4](UD2/src/ejercicios/actividad3/ejercicio4)
  ## Ejemplos
  - [Cookies](UD2/src/ejemplos/cookies.php)
  - [Consultas preparadas](UD2/src/ejemplos/prepare_statements)
