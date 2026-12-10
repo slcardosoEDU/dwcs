@@ -77,3 +77,29 @@ function deleteProductoCarrito(int $idProducto){
     unset($_SESSION['carrito'][$idProducto]);
 
 }
+
+function addCarrito(){
+    //Crear carrito en la BD con un ID único
+    $sql = "INSERT INTO CARRITO() VALUES ()";
+    try {
+        $pdo = getConnection();
+        $rows = $pdo->exec($sql);
+        if($rows != 1){
+            throw new PDOException("Error");
+        }
+        $idCarrito = $pdo->lastInsertId();
+    } catch (PDOException $th) {
+        error_log("Se ha producido un error al crear el carrito en la BD. " . $th->getMessage());
+    }finally{
+        $pdo = null;
+    }
+    //Guardar el ID en una cookie que caduque en 48h
+    if(isset($idCarrito)){
+        setcookie("carrito",$idCarrito, time()+172800);
+    }
+}
+
+function getCarrito():int|null{
+    //Recuperar el id de la cookie (si existe)
+    //Buscar el carrito en la BD y devolverlo.
+}
