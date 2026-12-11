@@ -36,70 +36,99 @@ function getProductos(): array
     return $productos;
 }
 
-function getProductosCarrito()
+function getProductosCarrito(?int $idCarrito = null)
 {
     $productos = [];
-    session_start();
-    if (!isset($_SESSION['carrito'])) {
-        return [];
-    }
     $pdo = getConnection();
-    foreach($_SESSION['carrito'] as $idProd){
-        $sql = "SELECT id_producto, nombre, descripcion, precio FROM PRODUCTO WHERE id_producto = ?";
+    if (isset($idCarrito)) {
+        //Obtengo de la BD todos los productos del carrito $idCarrito
+        $sql = "SELECT p.nombre, p.id_producto, p.precio, p.descripcion
+                FROM CARRITO_PRODUCTO cp
+                INNER JOIN PRODUCTO p ON cp.id_producto = p.id_producto
+                WHERE cp.id_carrito = :id_producto";
+
         try {
             $statement = $pdo->prepare($sql);
-            $statement->bindValue(1, $idProd, PDO::PARAM_INT);
+            $statement->bindValue("id_producto", $idCarrito, PDO::PARAM_INT);
             $statement->execute();
-            $fila = $statement->fetch();
-            if($fila){
-                $productos[] = Producto::fromArray($fila);
-            }else{
-                error_log("El producto con id $idProd no se encuentra en la BD");
-            }
         } catch (PDOException $th) {
-            error_log("Se ha producido un error al recuperar el producto $idProd de la BD. " . $th->getMessage());
+            error_log("Se ha producido un error al recuperar los productos del carrito $idCarrito de la BD. " . $th->getMessage());
+
+        }finally{
+            $pdo = null;
         }
-        //Lo recupero de la BD
-        //Lo meto en el array $productos
+
+
+        //Creamos objetos producto y los agregamos a la BD
+    } else {
+        session_start();
+        if (!isset($_SESSION['carrito'])) {
+            return [];
+        }
+        foreach ($_SESSION['carrito'] as $idProd) {
+            $sql = "SELECT id_producto, nombre, descripcion, precio FROM PRODUCTO WHERE id_producto = ?";
+            try {
+                $statement = $pdo->prepare($sql);
+                $statement->bindValue(1, $idProd, PDO::PARAM_INT);
+                $statement->execute();
+                $fila = $statement->fetch();
+                if ($fila) {
+                    $productos[] = Producto::fromArray($fila);
+                } else {
+                    error_log("El producto con id $idProd no se encuentra en la BD");
+                }
+            } catch (PDOException $th) {
+                error_log("Se ha producido un error al recuperar el producto $idProd de la BD. " . $th->getMessage());
+            }
+            //Lo recupero de la BD
+            //Lo meto en el array $productos
+        }
+        $pdo = null;
     }
-    $pdo = null;
+
 
     return $productos;
 }
 
-function addProductoCarrito(int $idProducto){
+function addProductoCarrito(int $idProducto)
+{
     session_start();
     $_SESSION['carrito'][$idProducto] = $idProducto;
 }
 
-function deleteProductoCarrito(int $idProducto){
+function deleteProductoCarrito(int $idProducto)
+{
     session_start();
     unset($_SESSION['carrito'][$idProducto]);
-
 }
 
-function addCarrito(){
+function addCarrito()
+{
     //Crear carrito en la BD con un ID único
     $sql = "INSERT INTO CARRITO() VALUES ()";
     try {
         $pdo = getConnection();
         $rows = $pdo->exec($sql);
-        if($rows != 1){
+        if ($rows != 1) {
             throw new PDOException("Error");
         }
         $idCarrito = $pdo->lastInsertId();
     } catch (PDOException $th) {
         error_log("Se ha producido un error al crear el carrito en la BD. " . $th->getMessage());
-    }finally{
+    } finally {
         $pdo = null;
     }
     //Guardar el ID en una cookie que caduque en 48h
-    if(isset($idCarrito)){
-        setcookie("carrito",$idCarrito, time()+172800);
+    if (isset($idCarrito)) {
+        setcookie("carrito", $idCarrito, time() + 172800);
     }
 }
 
-function getCarrito():int|null{
+function getCarrito(): int|null
+{
     //Recuperar el id de la cookie (si existe)
-    //Buscar el carrito en la BD y devolverlo.
+    if (isset($_COOKIE['carrito'])) {
+        return intval($_COOKIE['carrito']);
+    }
+    return null;
 }
