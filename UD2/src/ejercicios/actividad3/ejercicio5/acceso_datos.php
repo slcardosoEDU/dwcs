@@ -51,6 +51,9 @@ function getProductosCarrito(?int $idCarrito = null)
             $statement = $pdo->prepare($sql);
             $statement->bindValue("id_producto", $idCarrito, PDO::PARAM_INT);
             $statement->execute();
+            foreach($statement as $fila){
+                $productos[] = Producto::fromArray($fila);
+            }
         } catch (PDOException $th) {
             error_log("Se ha producido un error al recuperar los productos del carrito $idCarrito de la BD. " . $th->getMessage());
 
@@ -104,6 +107,8 @@ function deleteProductoCarrito(int $idProducto)
 
 function addCarrito()
 {
+
+    $idCarrito = null;
     //Crear carrito en la BD con un ID único
     $sql = "INSERT INTO CARRITO() VALUES ()";
     try {
@@ -122,6 +127,8 @@ function addCarrito()
     if (isset($idCarrito)) {
         setcookie("carrito", $idCarrito, time() + 172800);
     }
+
+    return $idCarrito;
 }
 
 function getCarrito(): int|null

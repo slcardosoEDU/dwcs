@@ -25,7 +25,7 @@ if(isset($_GET['id'])){
             <th></th>
             </tr>
         <?php
-        $productos = getProductosCarrito();
+        $productos = getProductosCarrito(getCarrito());
         foreach($productos as $p){
             echo "<tr>";
             echo "<td>".$p->getNombre()."</td>";

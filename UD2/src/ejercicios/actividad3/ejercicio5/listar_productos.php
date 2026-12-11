@@ -1,6 +1,10 @@
 <?php
 include_once "acceso_datos.php";
 if(isset($_GET['id'])){
+    $idCarrito = getCarrito();
+    if(!isset($idCarrito)){
+        $idCarrito = addCarrito();
+    }
     addProductoCarrito(intval($_GET['id']));
     echo "<script>alert('Producto agregado.');</script>";
 }
