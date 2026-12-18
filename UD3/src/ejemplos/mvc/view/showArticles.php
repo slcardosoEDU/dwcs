@@ -5,11 +5,11 @@
         <th>Titulo</th>
     </tr>
     <?php
-    $articles = $data['articles'];
+    $articles = $data;
     foreach ($articles as $article) {
         echo "<tr>
  <td>" . $article['fecha'] . "</td>
- <td>" . $articles['titulo'] . "</td>
+ <td>" . $article['titulo'] . "</td>
  </tr>";
     }
     ?>
